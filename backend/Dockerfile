@@ -9,11 +9,3 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 EXPOSE 5000
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "5000"]
-
-
-# docker build --build-arg MONGO_URI=mongodb://admin:password@localhost:27017/namesdb?authSource=admin .
-
-
-# docker build --build-arg MONGO_URI=mongodb://admin:password@localhost:27017/namesdb?authSource=admin .
-
-
