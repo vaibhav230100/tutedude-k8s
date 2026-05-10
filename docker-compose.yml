@@ -1,0 +1,51 @@
+services:
+  mongo:
+    image: mongo:6.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--username", "admin", "--password", "password", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: yashvik/k8b-back
+    environment:
+      MONGO_URI: mongodb://admin:password@mongo:27017/namesdb?authSource=admin
+    ports:
+      - "8000:5000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    image: yashvik/k8b-front
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+  mongo-express:
+    image: mongo-express:latest
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: "mongodb://admin:password@mongo:27017/admin"
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: password
+      ME_CONFIG_MONGODB_SERVER: mongo
+      ME_CONFIG_MONGODB_AUTH_DATABASE: admin
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: password
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
